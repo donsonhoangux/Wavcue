@@ -31,6 +31,12 @@ const queueEmptyHint = document.getElementById('queueEmptyHint');
 
 const nowPlayingWrap = document.getElementById('nowPlayingWrap');
 
+const tipJarBtn = document.getElementById('tipJarBtn');
+const tipModal = document.getElementById('tipModal');
+const tipAmountRow = document.getElementById('tipAmountRow');
+const tipMethodsEl = document.getElementById('tipMethods');
+const closeTipBtn = document.getElementById('closeTipBtn');
+
 const selectedTrackEl = document.getElementById('selectedTrack');
 const nameInput = document.getElementById('nameInput');
 const noteInput = document.getElementById('noteInput');
@@ -106,6 +112,83 @@ function renderBranding(info) {
   }
 }
 
+// ---- Tip the DJ: Venmo / PayPal deep links + Zelle contact info ----
+let selectedTipAmount = 5;
+
+function buildVenmoLink(handle, amount) {
+  const base = `https://venmo.com/${encodeURIComponent(handle)}`;
+  if (!amount) return base;
+  const note = encodeURIComponent('Song request tip 🎶');
+  return `${base}?txn=pay&amount=${encodeURIComponent(amount)}&note=${note}`;
+}
+
+function buildPaypalLink(handle, amount) {
+  const base = `https://paypal.me/${encodeURIComponent(handle)}`;
+  return amount ? `${base}/${encodeURIComponent(amount)}` : base;
+}
+
+function renderTipMethods(info, amount) {
+  const methods = [];
+  if (info.tipVenmo) {
+    methods.push(
+      `<a class="tip-method tip-venmo" href="${buildVenmoLink(info.tipVenmo, amount)}" target="_blank" rel="noopener noreferrer">💙 Venmo</a>`
+    );
+  }
+  if (info.tipPaypal) {
+    methods.push(
+      `<a class="tip-method tip-paypal" href="${buildPaypalLink(info.tipPaypal, amount)}" target="_blank" rel="noopener noreferrer">🅿️ PayPal</a>`
+    );
+  }
+  if (info.tipZelle) {
+    methods.push(`
+      <div class="tip-method tip-zelle">
+        <span>📱 Zelle: ${escapeHtml(info.tipZelle)}</span>
+        <button class="btn-secondary tip-copy-zelle" type="button">Copy</button>
+      </div>
+    `);
+  }
+  tipMethodsEl.innerHTML = methods.join('');
+
+  const copyBtn = tipMethodsEl.querySelector('.tip-copy-zelle');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(info.tipZelle);
+        showToast('Zelle info copied 📋');
+      } catch {
+        showToast(`Zelle: ${info.tipZelle}`);
+      }
+    });
+  }
+}
+
+function initTipJar(info) {
+  const hasTipMethod = Boolean(info.tipVenmo || info.tipPaypal || info.tipZelle);
+  if (!hasTipMethod) return;
+  tipJarBtn.style.display = 'flex';
+
+  tipJarBtn.addEventListener('click', () => {
+    renderTipMethods(info, selectedTipAmount);
+    tipModal.style.display = 'flex';
+  });
+
+  closeTipBtn.addEventListener('click', () => {
+    tipModal.style.display = 'none';
+  });
+  tipModal.addEventListener('click', (e) => {
+    if (e.target === tipModal) tipModal.style.display = 'none';
+  });
+
+  tipAmountRow.querySelectorAll('.tip-amount').forEach((chip) => {
+    chip.addEventListener('click', () => {
+      tipAmountRow.querySelectorAll('.tip-amount').forEach((c) => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedTipAmount = chip.dataset.amount || null;
+      renderTipMethods(info, selectedTipAmount);
+    });
+  });
+}
+
 // ---- Boot: verify the DJ page exists before wiring anything up ----
 async function boot() {
   if (!SLUG) {
@@ -124,13 +207,16 @@ async function boot() {
     document.title = `Request a Song — ${info.djName}`;
     renderBranding(info);
     guestApp.style.display = 'block';
-    initApp();
+    initApp(info);
   } catch {
     notFoundView.style.display = 'block';
   }
 }
 
-function initApp() {
+function initApp(info) {
+  // ---- Tip the DJ ----
+  initTipJar(info);
+
   // ---- Tabs ----
   function activateTab(name) {
     tabs.forEach((t) => t.classList.toggle('active', t.dataset.tab === name));
@@ -214,8 +300,13 @@ function initApp() {
           <div class="title">${escapeHtml(t.title)}</div>
           <div class="artist">${escapeHtml(t.artist)}</div>
         </div>
+        <button class="icon-btn quick-add" type="button" title="Quick add to queue">+</button>
       `;
       div.addEventListener('click', () => selectTrack(t));
+      div.querySelector('.quick-add').addEventListener('click', (e) => {
+        e.stopPropagation();
+        quickAdd(t, e.currentTarget);
+      });
       resultsEl.appendChild(div);
     });
   }
@@ -299,8 +390,13 @@ function initApp() {
           <div class="artist">${escapeHtml(t.artist)}</div>
         </div>
         ${vibeBadge(t.vibe)}
+        <button class="icon-btn quick-add" type="button" title="Quick add to queue">+</button>
       `;
       div.addEventListener('click', () => selectTrack(t));
+      div.querySelector('.quick-add').addEventListener('click', (e) => {
+        e.stopPropagation();
+        quickAdd(t, e.currentTarget);
+      });
       setlistResultsEl.appendChild(div);
     });
   }
@@ -378,6 +474,49 @@ function initApp() {
     }
   }
 
+  // ---- Shared request submission (used by the full form and quick-add) ----
+  async function submitRequest(track, { name = '', note = '' } = {}) {
+    const res = await fetch(`${API_BASE}/queue`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        trackId: track.trackId,
+        title: track.title,
+        artist: track.artist,
+        artworkUrl: track.artworkUrl,
+        requestedBy: name,
+        note,
+      }),
+    });
+    if (!res.ok) throw new Error('Request failed');
+    return res.json();
+  }
+
+  // ---- Quick add: skips the name/note form and sends the request immediately ----
+  async function quickAdd(track, btn) {
+    if (btn.disabled) return;
+    btn.disabled = true;
+    const original = btn.textContent;
+    btn.textContent = '…';
+    try {
+      const data = await submitRequest(track, { name: rememberedName });
+      if (data.duplicate) {
+        showToast(`Already requested — added your vote! #${data.position} in queue (${data.votes} votes) 👍`);
+      } else {
+        showToast(`Added to queue! You're #${data.position} 🎶`);
+      }
+      btn.textContent = '✓';
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.disabled = false;
+      }, 1200);
+    } catch {
+      showToast('Could not add — try again.');
+      btn.textContent = original;
+      btn.disabled = false;
+    }
+  }
+
   // ---- Select + submit (shared by Search and Setlist tabs) ----
   function selectTrack(track) {
     selectedTrack = track;
@@ -406,20 +545,7 @@ function initApp() {
     rememberedName = nameInput.value.trim();
 
     try {
-      const res = await fetch(`${API_BASE}/queue`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          trackId: selectedTrack.trackId,
-          title: selectedTrack.title,
-          artist: selectedTrack.artist,
-          artworkUrl: selectedTrack.artworkUrl,
-          requestedBy: rememberedName,
-          note: noteInput.value.trim(),
-        }),
-      });
-      if (!res.ok) throw new Error('Request failed');
-      const data = await res.json();
+      const data = await submitRequest(selectedTrack, { name: rememberedName, note: noteInput.value.trim() });
 
       if (data.duplicate) {
         showToast(`Already requested — added your vote! #${data.position} in queue (${data.votes} votes) 👍`);

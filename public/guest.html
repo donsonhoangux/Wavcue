@@ -8,7 +8,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
   <div class="wrap">
@@ -16,8 +16,8 @@
       <div class="title-row">
         <img id="djPhoto" class="dj-photo" style="display:none;" alt="" />
         <div>
-          <h1 id="pageTitle">🎧 Request</h1>
-          <div class="sub" id="pageSub">Search, pick a track, send it to the DJ</div>
+          <h1 id="pageTitle">🎧 Loading…</h1>
+          <div class="sub" id="pageSub">One moment…</div>
         </div>
       </div>
       <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
@@ -34,6 +34,8 @@
 
     <div id="guestApp" style="display:none;">
       <div id="nowPlayingWrap"></div>
+
+      <button class="tip-jar-btn" id="tipJarBtn" type="button" style="display:none;">💸 Tip the DJ</button>
 
       <nav class="tabs">
         <a href="#" data-tab="search" class="active">Search</a>
@@ -77,8 +79,29 @@
     </div>
   </div>
 
-  <div class="toast" id="toast">Request sent! 🎶</div>
+  <!-- Tip the DJ modal -->
+  <div class="modal-overlay" id="tipModal" style="display:none;">
+    <div class="modal-panel">
+      <h2>💸 Tip the DJ</h2>
+      <p class="auth-sub" style="margin-top:-6px;">Show some love for the set!</p>
 
-  <script src="guest.js"></script>
+      <div class="tip-amount-row" id="tipAmountRow">
+        <button class="chip tip-amount active" data-amount="5" type="button">$5</button>
+        <button class="chip tip-amount" data-amount="10" type="button">$10</button>
+        <button class="chip tip-amount" data-amount="20" type="button">$20</button>
+        <button class="chip tip-amount" data-amount="" type="button">Other</button>
+      </div>
+
+      <div class="tip-methods" id="tipMethods"></div>
+
+      <div class="modal-actions">
+        <button class="btn-close" id="closeTipBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="/guest.js"></script>
 </body>
 </html>

@@ -405,6 +405,21 @@ nav.tabs a.active {
   text-overflow: ellipsis;
 }
 
+.track .icon-btn.quick-add {
+  flex-shrink: 0;
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.track .icon-btn.quick-add:active {
+  background: var(--accent);
+  color: #fff;
+}
+
 .empty-hint {
   color: var(--text-faint);
   text-align: center;
@@ -1699,8 +1714,8 @@ header.top .title-row .dj-photo {
   margin-bottom: 6px;
 }
 
-.new-event-row input[type="text"] { flex: 1; margin: 0; }
-.new-event-row .btn-primary { white-space: nowrap; }
+.new-event-row input[type="text"] { flex: 1; margin: 0; min-width: 0; }
+.new-event-row .btn-primary { width: auto; flex-shrink: 0; white-space: nowrap; margin-top: 0; }
 
 .event-list .event-row-main strong {
   display: block;
@@ -1822,4 +1837,104 @@ header.top .title-row .dj-photo {
   text-transform: uppercase;
   letter-spacing: 0.03em;
 }
-                                                                                                                                                                                                                                                                                                                                                                                                                      
+
+/* ---- Tip Jar (guest page) ---- */
+.tip-jar-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  background: linear-gradient(135deg, var(--vu-green), #1fcf6e);
+  color: #08080b;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  margin-bottom: 18px;
+  box-shadow: 0 4px 16px rgba(57, 255, 136, 0.25);
+  transition: transform 0.1s ease;
+}
+
+.tip-jar-btn:active {
+  transform: scale(0.98);
+}
+
+.tip-amount-row {
+  display: flex;
+  gap: 8px;
+  margin: 4px 0 18px;
+}
+
+.tip-amount-row .chip {
+  flex: 1;
+  text-align: center;
+}
+
+.tip-methods {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.tip-method {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.92rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  transition: transform 0.1s ease;
+}
+
+.tip-method:active {
+  transform: scale(0.97);
+}
+
+.tip-venmo {
+  background: rgba(61, 149, 206, 0.16);
+  border: 1px solid #3d95ce;
+  color: #7dc4f0;
+}
+
+.tip-paypal {
+  background: rgba(0, 112, 186, 0.16);
+  border: 1px solid #0070ba;
+  color: #6fb8f0;
+}
+
+.tip-zelle {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  color: var(--text);
+  justify-content: space-between;
+  text-transform: none;
+  font-family: var(--font-body);
+  font-weight: 500;
+}
+
+.tip-zelle span {
+  font-size: 0.85rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tip-zelle .btn-secondary {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  text-decoration: none;
+  border: 1px solid var(--border-bright);
+  border-radius: var(--radius-sm);
+  font-size: 0.78rem;
+}

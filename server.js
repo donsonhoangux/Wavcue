@@ -132,6 +132,20 @@ function isValidHexColor(input) {
   return /^#[0-9a-fA-F]{6}$/.test(String(input || '').trim());
 }
 
+// Strips a pasted Venmo/PayPal.me link (or a leading @) down to just the
+// handle, so a DJ can paste "https://venmo.com/mikespins", "@mikespins", or
+// plain "mikespins" and we store the same clean value either way.
+function normalizeHandle(input, maxLen = 60) {
+  let trimmed = String(input || '').trim();
+  if (!trimmed) return null;
+  trimmed = trimmed.replace(/^@/, '');
+  trimmed = trimmed.replace(/^https?:\/\//i, '').replace(/^www\./i, '');
+  trimmed = trimmed.replace(/^(venmo\.com|paypal\.me)\//i, '');
+  trimmed = trimmed.replace(/\/+$/, '').split(/[?/]/)[0];
+  trimmed = trimmed.replace(/[^a-zA-Z0-9_.-]/g, '');
+  return trimmed ? trimmed.slice(0, maxLen) : null;
+}
+
 function requireUser(req, res) {
   const userId = getSessionUserId(req, SESSION_SECRET);
   const user = userId ? db.getUserById(userId) : null;
@@ -527,6 +541,8 @@ async function handleApi(req, res, pathname, query) {
         ? (/^https?:\/\//i.test(photoUrlRaw) ? photoUrlRaw.slice(0, 500) : `https://${photoUrlRaw}`.slice(0, 500))
         : null;
 
+      const tipZelle = String(body.tipZelle || '').trim().slice(0, 100);
+
       const updated = db.setUserBranding(user.id, {
         photoUrl,
         bio: bio || null,
@@ -535,6 +551,9 @@ async function handleApi(req, res, pathname, query) {
         tiktokUrl: normalizeLink(body.tiktokUrl),
         websiteUrl: normalizeLink(body.websiteUrl),
         bookingUrl: normalizeLink(body.bookingUrl),
+        tipVenmo: normalizeHandle(body.tipVenmo),
+        tipPaypal: normalizeHandle(body.tipPaypal),
+        tipZelle: tipZelle || null,
       });
       return sendJson(res, 200, db.publicUser(updated));
     }

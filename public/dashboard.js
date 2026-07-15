@@ -49,6 +49,9 @@ const brandInstagram = document.getElementById('brandInstagram');
 const brandTiktok = document.getElementById('brandTiktok');
 const brandWebsite = document.getElementById('brandWebsite');
 const brandBooking = document.getElementById('brandBooking');
+const brandTipVenmo = document.getElementById('brandTipVenmo');
+const brandTipPaypal = document.getElementById('brandTipPaypal');
+const brandTipZelle = document.getElementById('brandTipZelle');
 
 const DEFAULT_ACCENT = '#ff5500';
 
@@ -215,6 +218,9 @@ function renderBrandingForm() {
   brandTiktok.value = me.tiktokUrl || '';
   brandWebsite.value = me.websiteUrl || '';
   brandBooking.value = me.bookingUrl || '';
+  brandTipVenmo.value = me.tipVenmo || '';
+  brandTipPaypal.value = me.tipPaypal || '';
+  brandTipZelle.value = me.tipZelle || '';
 }
 
 // ---- Account modal ----
@@ -278,6 +284,9 @@ saveBrandBtn.addEventListener('click', async () => {
         tiktokUrl: brandTiktok.value.trim(),
         websiteUrl: brandWebsite.value.trim(),
         bookingUrl: brandBooking.value.trim(),
+        tipVenmo: brandTipVenmo.value.trim(),
+        tipPaypal: brandTipPaypal.value.trim(),
+        tipZelle: brandTipZelle.value.trim(),
       }),
     });
     const data = await res.json();

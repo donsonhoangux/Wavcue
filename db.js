@@ -87,6 +87,9 @@ const BRANDING_COLUMNS = [
   'website_url TEXT',
   'booking_url TEXT',
   'print_settings TEXT',
+  'tip_venmo TEXT',
+  'tip_paypal TEXT',
+  'tip_zelle TEXT',
 ];
 for (const colDef of BRANDING_COLUMNS) {
   try {
@@ -175,9 +178,10 @@ export function setUserPlan(id, plan) {
 }
 
 // ---- Branding ----
-export function setUserBranding(id, { photoUrl, bio, accentColor, instagramUrl, tiktokUrl, websiteUrl, bookingUrl }) {
+export function setUserBranding(id, { photoUrl, bio, accentColor, instagramUrl, tiktokUrl, websiteUrl, bookingUrl, tipVenmo, tipPaypal, tipZelle }) {
   db.prepare(
-    `UPDATE users SET photo_url = ?, bio = ?, accent_color = ?, instagram_url = ?, tiktok_url = ?, website_url = ?, booking_url = ?
+    `UPDATE users SET photo_url = ?, bio = ?, accent_color = ?, instagram_url = ?, tiktok_url = ?, website_url = ?, booking_url = ?,
+     tip_venmo = ?, tip_paypal = ?, tip_zelle = ?
      WHERE id = ?`
   ).run(
     photoUrl || null,
@@ -187,6 +191,9 @@ export function setUserBranding(id, { photoUrl, bio, accentColor, instagramUrl, 
     tiktokUrl || null,
     websiteUrl || null,
     bookingUrl || null,
+    tipVenmo || null,
+    tipPaypal || null,
+    tipZelle || null,
     id
   );
   return getUserById(id);
@@ -201,6 +208,9 @@ function brandingFields(u) {
     tiktokUrl: u.tiktok_url || null,
     websiteUrl: u.website_url || null,
     bookingUrl: u.booking_url || null,
+    tipVenmo: u.tip_venmo || null,
+    tipPaypal: u.tip_paypal || null,
+    tipZelle: u.tip_zelle || null,
   };
 }
 
