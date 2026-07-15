@@ -1,0 +1,14 @@
+{
+  "name": "wavcue",
+  "version": "2.0.0",
+  "description": "Multi-tenant DJ song request platform — DJs sign up, get their own page, guests request songs straight to a live queue.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=22.5"
+  },
+  "dependencies": {}
+}

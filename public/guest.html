@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#08080b" />
+  <title>Request a Song</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="title-row">
+        <img id="djPhoto" class="dj-photo" style="display:none;" alt="" />
+        <div>
+          <h1 id="pageTitle">🎧 Request</h1>
+          <div class="sub" id="pageSub">Search, pick a track, send it to the DJ</div>
+        </div>
+      </div>
+      <div class="eq-bars" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></div>
+    </header>
+
+    <p id="djBio" class="dj-bio" style="display:none;"></p>
+    <div id="djLinks" class="social-links" style="display:none;"></div>
+
+    <div id="notFoundView" style="display:none;text-align:center;padding:60px 16px;">
+      <div style="font-size:2.4rem;margin-bottom:12px;">🔍</div>
+      <h2 style="font-family:var(--font-display);text-transform:uppercase;">DJ page not found</h2>
+      <p class="empty-hint" style="display:block;">Double-check the link you were given, or ask the DJ for their page URL.</p>
+    </div>
+
+    <div id="guestApp" style="display:none;">
+      <div id="nowPlayingWrap"></div>
+
+      <nav class="tabs">
+        <a href="#" data-tab="search" class="active">Search</a>
+        <a href="#" data-tab="setlist">Setlist</a>
+        <a href="#" data-tab="queue">Live Queue</a>
+      </nav>
+
+      <div id="searchView" class="tab-view">
+        <div class="search-box">
+          <input type="text" id="searchInput" placeholder="Search for a song or artist…" autocomplete="off" />
+        </div>
+        <div class="results" id="results"></div>
+        <div class="empty-hint" id="emptyHint">Start typing to search for a song.</div>
+      </div>
+
+      <div id="setlistView" class="tab-view" style="display:none;">
+        <div class="chip-row" id="vibeFilterRow" style="display:none;"></div>
+        <div class="results" id="setlistResults"></div>
+        <div class="empty-hint" id="setlistEmptyHint">Loading tonight's setlist…</div>
+      </div>
+
+      <div id="queueView" class="tab-view" style="display:none;">
+        <div class="queue-list" id="liveQueueList"></div>
+        <div class="empty-hint" id="queueEmptyHint" style="display:none;">No requests yet — be the first!</div>
+      </div>
+
+      <div id="selectedView" style="display:none;">
+        <div class="selected-card">
+          <div class="track" id="selectedTrack"></div>
+
+          <label for="nameInput">Your name (optional)</label>
+          <input type="text" id="nameInput" placeholder="So the DJ knows who to shout out" maxlength="60" />
+
+          <label for="noteInput">Note for the DJ (optional)</label>
+          <textarea id="noteInput" rows="2" placeholder="e.g. for the birthday girl!" maxlength="200"></textarea>
+
+          <button class="btn-primary" id="sendBtn">Send request to DJ</button>
+          <button class="btn-secondary" id="backBtn">← Choose a different song</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">Request sent! 🎶</div>
+
+  <script src="guest.js"></script>
+</body>
+</html>

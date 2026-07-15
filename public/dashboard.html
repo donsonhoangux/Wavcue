@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#08080b" />
+  <title>DJ Deck</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div class="title-row">
+        <div>
+          <h1>🎛️ DJ Deck</h1>
+          <div class="sub" id="statusLine">Loading requests…</div>
+        </div>
+      </div>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <button class="icon-btn" id="notifyBtn" title="Enable desktop alerts for new requests">🔔</button>
+        <button class="icon-btn" id="brandBtn" title="Customize your guest page">🎨</button>
+        <a class="icon-btn" href="/print" title="Design a printable flyer / table tent / card" style="text-decoration:none;display:flex;">🖨️</a>
+        <button class="icon-btn" id="qrBtn" title="Show guest link / QR code">▣</button>
+        <button class="icon-btn" id="eventsBtn" title="Manage events">🗓️</button>
+        <button class="icon-btn" id="analyticsBtn" title="Analytics">📊</button>
+        <button class="icon-btn" id="accountBtn" title="Account & plan">⚙</button>
+        <div class="badge" id="pendingCount">0</div>
+      </div>
+    </header>
+
+    <button class="event-badge" id="currentEventBadge" title="Manage events">🗓️ <span id="currentEventName">Loading…</span></button>
+
+    <div id="nowPlayingWrap"></div>
+
+    <nav class="tabs">
+      <a href="#" data-tab="queue" class="active">Queue</a>
+      <a href="#" data-tab="setlist">Setlist</a>
+    </nav>
+
+    <!-- Queue tab -->
+    <div id="queueTab" class="tab-view">
+      <div class="queue-list" id="queueList"></div>
+      <div class="empty-hint" id="emptyHint" style="display:none;">No requests yet — share your guest link (tap ▣ above) to get the party started.</div>
+
+      <div class="section-title" id="historyTitle" style="display:none;">History <button class="btn-secondary" id="clearHistoryBtn" style="display:inline;margin-left:8px;">clear</button></div>
+      <div class="queue-list history" id="historyList"></div>
+    </div>
+
+    <!-- Setlist tab -->
+    <div id="setlistTab" class="tab-view" style="display:none;">
+      <div class="import-row">
+        <input type="text" id="playlistUrlInput" placeholder="Paste a Spotify playlist link to import it… (Pro)" autocomplete="off" />
+        <button class="btn-import" id="importPlaylistBtn">Import</button>
+      </div>
+
+      <div class="search-box">
+        <input type="text" id="setlistSearchInput" placeholder="…or search a single song to add" autocomplete="off" />
+      </div>
+      <div class="results" id="setlistSearchResults"></div>
+      <div class="empty-hint" id="setlistSearchHint">Search for songs to add them to the setlist guests can pick from.</div>
+
+      <div class="section-title">Tonight's setlist <span class="count-pill" id="setlistCount">0</span></div>
+      <div class="queue-list" id="setlistManageList"></div>
+      <div class="empty-hint" id="setlistManageHint" style="display:none;">No songs added yet.</div>
+    </div>
+  </div>
+
+  <!-- QR / guest link modal -->
+  <div class="modal-overlay" id="qrModal" style="display:none;">
+    <div class="modal-panel">
+      <h2>📱 Guest Link</h2>
+      <img id="qrImg" src="" alt="QR code linking to the guest request page" />
+      <div class="link-text" id="guestLinkText"></div>
+      <div class="modal-actions">
+        <button class="btn-copy" id="copyLinkBtn">Copy Link</button>
+        <button class="btn-close" id="closeQrBtn">Close</button>
+      </div>
+      <a href="/print" class="auth-switch" style="display:block;margin-top:14px;">🖨️ Want a printable flyer or table tent? Customize print design →</a>
+    </div>
+  </div>
+
+  <!-- Branding / customize page modal -->
+  <div class="modal-overlay" id="brandModal" style="display:none;">
+    <div class="modal-panel">
+      <h2>🎨 Customize Your Page</h2>
+      <p class="auth-sub" style="margin-top:-6px;">Shown to guests on your request page — free for everyone.</p>
+
+      <label for="brandPhotoUrl">Profile photo / logo URL</label>
+      <input type="text" id="brandPhotoUrl" placeholder="https://…/your-photo.jpg" maxlength="500" />
+
+      <label for="brandBio">Bio / tagline</label>
+      <textarea id="brandBio" rows="2" placeholder="Open format · weddings & clubs · based in Austin" maxlength="280"></textarea>
+
+      <label for="brandAccentColor">Accent color</label>
+      <div class="color-row">
+        <input type="color" id="brandAccentColorPicker" value="#ff5500" />
+        <input type="text" id="brandAccentColor" placeholder="#ff5500" maxlength="7" />
+        <button class="btn-secondary" id="resetColorBtn" type="button">Reset</button>
+      </div>
+
+      <label for="brandInstagram">Instagram</label>
+      <input type="text" id="brandInstagram" placeholder="instagram.com/yourhandle" maxlength="300" />
+
+      <label for="brandTiktok">TikTok</label>
+      <input type="text" id="brandTiktok" placeholder="tiktok.com/@yourhandle" maxlength="300" />
+
+      <label for="brandWebsite">Website</label>
+      <input type="text" id="brandWebsite" placeholder="yourwebsite.com" maxlength="300" />
+
+      <label for="brandBooking">Booking contact</label>
+      <input type="text" id="brandBooking" placeholder="booking@example.com or a booking form link" maxlength="300" />
+
+      <div class="modal-actions">
+        <button class="btn-primary" id="saveBrandBtn">Save changes</button>
+        <button class="btn-close" id="closeBrandBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Events modal -->
+  <div class="modal-overlay" id="eventsModal" style="display:none;">
+    <div class="modal-panel">
+      <h2>🗓️ Events</h2>
+      <p class="auth-sub" style="margin-top:-6px;">Your guest link always shows whichever event is live. Setlist and page branding are shared across every event.</p>
+
+      <div class="section-title" style="margin-top:0;">Live now</div>
+      <div class="event-row event-row-active" id="activeEventRow">
+        <div class="event-row-main">
+          <input type="text" id="activeEventNameInput" maxlength="60" />
+          <span class="event-row-meta" id="activeEventMeta"></span>
+        </div>
+        <button class="btn-secondary" id="renameActiveEventBtn" type="button">Rename</button>
+      </div>
+
+      <div class="new-event-row">
+        <input type="text" id="newEventNameInput" placeholder="e.g. Sarah &amp; Tom's Wedding" maxlength="60" />
+        <button class="btn-primary" id="startNewEventBtn" type="button">+ Start New Event</button>
+      </div>
+      <p class="empty-hint" style="display:block;margin-top:0;">Starting a new event archives the current one (its history is kept) and gives you a fresh live queue.</p>
+
+      <div class="section-title">Past events</div>
+      <div class="event-list" id="pastEventsList"></div>
+      <div class="empty-hint" id="pastEventsHint" style="display:none;">No past events yet.</div>
+
+      <div class="event-history-view" id="eventHistoryView" style="display:none;">
+        <div class="section-title">
+          <span id="eventHistoryTitle">History</span>
+          <button class="btn-secondary" id="closeEventHistoryBtn" style="display:inline;margin-left:8px;">back</button>
+        </div>
+        <div class="queue-list history" id="eventHistoryList"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-close" id="closeEventsBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Account / plan modal -->
+  <div class="modal-overlay" id="accountModal" style="display:none;">
+    <div class="modal-panel">
+      <h2>⚙ Account</h2>
+      <div class="account-info">
+        <div class="account-row"><span>DJ name</span><strong id="acctDjName">—</strong></div>
+        <div class="account-row"><span>Email</span><strong id="acctEmail">—</strong></div>
+        <div class="account-row"><span>Page URL</span><strong id="acctSlug">—</strong></div>
+        <div class="account-row"><span>Plan</span><strong id="acctPlan">—</strong></div>
+      </div>
+
+      <div class="plan-tier-list" id="planTierList"></div>
+
+      <div class="modal-actions">
+        <button class="btn-secondary" id="logoutBtn">Log out</button>
+        <button class="btn-close" id="closeAccountBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics modal (Pro plan) -->
+  <div class="modal-overlay" id="analyticsModal" style="display:none;">
+    <div class="modal-panel">
+      <h2>📊 Analytics</h2>
+
+      <div id="analyticsUpsell" style="display:none;">
+        <p class="auth-sub" style="margin-top:-6px;">See your top-requested songs, played-vs-skipped rate, and a per-event breakdown — unlocked on Pro.</p>
+        <div class="plan-box">
+          <div class="plan-title">Upgrade to Pro</div>
+          <div class="plan-desc">Unlimited setlist songs, playlist import, and the analytics dashboard — $10/mo.</div>
+          <button class="btn-primary" id="analyticsUpgradeBtn">Upgrade to Pro</button>
+        </div>
+      </div>
+
+      <div id="analyticsContent" style="display:none;">
+        <div class="analytics-stats-grid">
+          <div class="analytics-stat">
+            <div class="analytics-stat-value" id="statTotalRequests">0</div>
+            <div class="analytics-stat-label">Total requests</div>
+          </div>
+          <div class="analytics-stat">
+            <div class="analytics-stat-value" id="statTotalPlayed">0</div>
+            <div class="analytics-stat-label">Played</div>
+          </div>
+          <div class="analytics-stat">
+            <div class="analytics-stat-value" id="statTotalEvents">0</div>
+            <div class="analytics-stat-label">Events run</div>
+          </div>
+        </div>
+
+        <div class="section-title" style="margin-top:20px;">Top requested songs</div>
+        <div class="queue-list" id="analyticsTopSongs"></div>
+        <div class="empty-hint" id="analyticsTopSongsHint" style="display:none;">No requests yet — stats will show up once guests start requesting.</div>
+
+        <div class="section-title">By event</div>
+        <div class="event-list" id="analyticsEventBreakdown"></div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="btn-close" id="closeAnalyticsBtn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="dashboard.js"></script>
+</

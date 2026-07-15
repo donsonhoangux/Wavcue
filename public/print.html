@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <meta name="theme-color" content="#08080b" />
+  <title>Print Designer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+  <div class="wrap wide no-print">
+    <header class="top">
+      <div class="title-row">
+        <div>
+          <h1>🖨️ Print Designer</h1>
+          <div class="sub">Design a flyer, table tent, or card guests can scan</div>
+        </div>
+      </div>
+      <a href="/dashboard" class="btn-secondary" style="text-decoration:none;">← Back to Dashboard</a>
+    </header>
+  </div>
+
+  <div class="print-layout">
+    <!-- Options panel -->
+    <div class="print-options no-print">
+      <div class="po-section">
+        <div class="po-label">Format</div>
+        <div class="po-btn-row" id="formatRow">
+          <button class="po-choice" data-format="tent">Table Tent<span>4×6in</span></button>
+          <button class="po-choice" data-format="flyer">Flyer / Poster<span>8.5×11in</span></button>
+          <button class="po-choice" data-format="card">Business Card<span>3.5×2in</span></button>
+        </div>
+      </div>
+
+      <div class="po-section">
+        <div class="po-label">Template</div>
+        <div class="po-btn-row" id="templateRow">
+          <button class="po-choice" data-template="minimal">Minimal</button>
+          <button class="po-choice" data-template="bold">Bold Neon</button>
+          <button class="po-choice" data-template="elegant">Elegant</button>
+          <button class="po-choice" data-template="party">Party</button>
+        </div>
+      </div>
+
+      <div class="po-section">
+        <div class="po-label">Headline &amp; Subtext</div>
+        <input type="text" id="headlineInput" maxlength="60" placeholder="Scan to Request a Song!" />
+        <input type="text" id="subtextInput" maxlength="90" placeholder="Tell us what to play next 🎧" style="margin-top:8px;" />
+      </div>
+
+      <div class="po-section">
+        <div class="po-label">Colors &amp; Background</div>
+        <div class="po-row">
+          <label class="po-inline-label">Background</label>
+          <input type="color" id="bgColorPicker" />
+          <label class="po-inline-label">Gradient?</label>
+          <input type="checkbox" id="gradientToggle" />
+          <input type="color" id="bgColor2Picker" />
+        </div>
+        <div class="po-row">
+          <label class="po-inline-label">Text</label>
+          <input type="color" id="textColorPicker" />
+          <label class="po-inline-label">Accent</label>
+          <input type="color" id="accentColorPicker" />
+        </div>
+      </div>
+
+      <div class="po-section">
+        <div class="po-label">QR Code Style</div>
+        <div class="po-row">
+          <label class="po-inline-label">Dot color</label>
+          <input type="color" id="qrDotColorPicker" />
+        </div>
+        <div class="po-row">
+          <label class="po-inline-label">Quiet zone</label>
+          <select id="qrMarginSelect">
+            <option value="small">Small</option>
+            <option value="medium">Medium</option>
+            <option value="large">Large</option>
+          </select>
+        </div>
+        <div class="po-row">
+          <label class="po-checkbox-row"><input type="checkbox" id="qrLogoToggle" /> Overlay my photo on the QR code</label>
+        </div>
+      </div>
+
+      <div class="po-section">
+        <div class="po-label">Show on design</div>
+        <div class="po-row">
+          <label class="po-checkbox-row"><input type="checkbox" id="showPhotoToggle" /> Profile photo</label>
+        </div>
+        <div class="po-row">
+          <label class="po-checkbox-row"><input type="checkbox" id="showDjNameToggle" /> DJ name</label>
+        </div>
+        <div class="po-row">
+          <label class="po-checkbox-row"><input type="checkbox" id="showBioToggle" /> Bio / tagline</label>
+        </div>
+      </div>
+
+      <div class="po-actions">
+        <button class="btn-primary" id="printBtn" style="margin-top:0;">🖨️ Print</button>
+        <button class="btn-secondary" id="downloadBtn">⬇ Download PNG</button>
+        <button class="btn-secondary" id="saveDesignBtn">Save design</button>
+      </div>
+      <p class="po-hint">Tip: in the print dialog, set paper size to match the format above (or choose "Fit to page").</p>
+    </div>
+
+    <!-- Live preview -->
+    <div class="print-preview-wrap">
+      <div class="print-stage" id="printStage">
+        <div class="print-card" id="printCard">
+          <img id="cardPhoto" class="card-photo" alt="" style="display:none;" />
+          <div class="card-headline" id="cardHeadline">Scan to Request a Song!</div>
+          <div class="card-subtext" id="cardSubtext">Tell us what to play next 🎧</div>
+          <div class="card-qr-wrap">
+            <img id="cardQr" class="card-qr" alt="QR code" />
+            <img id="cardQrLogo" class="card-qr-logo" alt="" style="display:none;" />
+          </div>
+          <div class="card-dj-name" id="cardDjName">DJ Name</div>
+          <div class="card-bio" id="cardBio">Bio goes here</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script src="print.js"></script>
+</body>
+</html>
