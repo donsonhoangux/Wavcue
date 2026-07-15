@@ -977,4 +977,9 @@ function initApp() {
       });
     } catch {
       setlistManageHint.textContent = 'Could not load the setlist.';
-      setl
+      setlistManageHint.style.display = 'block';
+    }
+  }
+}
+
+boot();
