@@ -18,7 +18,8 @@ install, and no shared queue between different DJs anymore: each account's data 
 ## Plans
 
 - **Free** — your own page, live queue + voting, Now Playing + hype, QR sharing, up to 15 setlist songs.
-- **Pro ($9/mo)** — everything in Free, plus unlimited setlist songs and one-click Spotify playlist import.
+- **Pro ($10/mo)** — everything in Free, plus unlimited setlist songs, one-click Spotify playlist import,
+  and the analytics dashboard.
 
 **Payments are mocked for now.** The "Upgrade to Pro" button in the dashboard's account panel just flips
 your plan in the database instantly — no real card is charged. See "Wiring up real payments" below for
@@ -38,19 +39,22 @@ which song-search provider is active.
 ## How it works
 
 - `server.js` — zero-dependency Node HTTP server. Routes marketing/auth/dashboard/guest pages, exposes
-  the JSON API, and proxies song search to Spotify (if configured) or iTunes.
+  the JSON API, and proxies song search to Spotify (if configured) or iTunes. Also includes a lightweight
+  in-memory rate limiter on sensitive endpoints (login, signup, search, guest requests/votes).
 - `db.js` — the data layer, built on Node's built-in `node:sqlite`. Stores everything in `data.sqlite`
-  in the project folder, scoped by `user_id` so each DJ's queue/setlist/now-playing is isolated from
-  every other DJ's. This file is your entire database — back it up like any other file. Restarting the
-  server does **not** clear it (this is the big change from the original single-tenant prototype).
-- `auth.js` — password hashing (`scrypt`) and signed session cookies (HMAC-SHA256). No third-party auth
-  library — just Node's built-in `crypto`.
+  (or wherever `SQLITE_PATH` points), scoped by `user_id` so each DJ's queue/setlist/now-playing is
+  isolated from every other DJ's. Back this file up like any other file — restarting the server does
+  **not** clear it.
+- `auth.js` — password hashing (`scrypt`) and signed session cookies (HMAC-SHA256), with the `Secure`
+  cookie flag set automatically when served over HTTPS. No third-party auth library — just Node's
+  built-in `crypto`.
 - `public/home.html` — marketing/pricing page.
 - `public/signup.html` + `signup.js`, `public/login.html` + `login.js` — account creation and login.
-- `public/dashboard.html` + `dashboard.js` — the authenticated DJ dashboard (was `dj.html`/`dj.js` in the
-  old single-tenant version). Talks to `/api/my/*` and `/api/account/*`.
-- `public/guest.html` + `guest.js` — the per-DJ guest page (was `index.html`/`app.js`). Reads the slug
-  from the URL (`/dj/<slug>`) and talks to `/api/dj/<slug>/*`.
+- `public/dashboard.html` + `dashboard.js` — the authenticated DJ dashboard. Talks to `/api/my/*` and
+  `/api/account/*`. Includes Events, Branding, Print designer links, and the Pro-only Analytics view.
+- `public/guest.html` + `guest.js` — the per-DJ guest page. Reads the slug from the URL (`/dj/<slug>`)
+  and talks to `/api/dj/<slug>/*`.
+- `public/print.html` + `print.js` — printable flyer/table-tent/card designer for a DJ's QR code.
 
 ## API shape
 
@@ -58,30 +62,25 @@ which song-search provider is active.
 - `POST /api/account/plan` — mock plan change (`{ "plan": "free" | "pro" }`).
 - `GET /api/dj/:slug/info|queue|setlist|now-playing`, `POST /api/dj/:slug/queue|now-playing/hype` — public,
   guest-facing, scoped to one DJ by slug.
-- `GET/POST/PATCH/DELETE /api/my/queue|setlist`, `GET /api/my/now-playing`,
+- `GET/POST/PATCH/DELETE /api/my/queue|setlist`, `GET /api/my/now-playing`, `GET /api/my/analytics`,
+  `GET/POST/PATCH /api/my/events`, `POST /api/my/branding`, `POST /api/my/print-settings`,
   `POST /api/my/setlist/import-playlist` — authenticated, dashboard-facing, scoped to the logged-in DJ.
-  Setlist writes enforce the 15-song Free cap; playlist import requires Pro.
+  Setlist writes enforce the 15-song Free cap; playlist import and analytics require Pro.
 - `GET /api/search?q=` — global song search (not tied to any DJ).
 
 ## Data & accounts
 
-- **SQLite file on disk** (`data.sqlite`), created automatically on first run. Tables: `users`,
-  `queue_items`, `setlist_items`, `now_playing`, `meta` (holds the session-signing secret so logins
-  survive a restart). Delete `data.sqlite` to wipe everything and start fresh (useful in dev; **do not**
-  do this in production).
+- **SQLite file on disk** (`data.sqlite` by default, or `SQLITE_PATH` if set), created automatically on
+  first run. Tables: `users`, `queue_items`, `setlist_items`, `now_playing`, `events`, `meta` (holds the
+  session-signing secret so logins survive a restart). Delete the SQLite file to wipe everything and
+  start fresh (useful in dev; **do not** do this in production).
 - **Slugs** are the DJ's page URL segment (`/dj/mikespins`). Picked at signup, 3–30 chars, lowercase
   letters/numbers/hyphens. A handful of words are reserved (`api`, `admin`, `dashboard`, etc.) so they
   can't collide with the app's own routes.
 - **Passwords** are hashed with `scrypt` + a random per-user salt — never stored in plain text.
-- **Sessions** are a signed cookie (`userId.signature`), HttpOnly + SameSite=Lax, valid 30 days. No
-  session table needed — validity is just an HMAC check against the secret in `data.sqlite`.
-
-## Migrating from the old single-tenant version
-
-If you were running the earlier prototype (`index.html`/`app.js` guest page, `dj.html`/`dj.js` dashboard,
-one shared queue for everyone): those files have been replaced by the slug-based, multi-account versions
-above and are no longer served. There's no data migration path from the old in-memory queue — it reset on
-every restart anyway, so there's nothing to carry over. Sign up for a fresh account and you're good to go.
+- **Sessions** are a signed cookie (`userId.signature`), HttpOnly + SameSite=Lax (+ Secure over HTTPS),
+  valid 30 days. No session table needed — validity is just an HMAC check against the secret in the
+  database.
 
 ## Wiring up real payments later
 
@@ -128,18 +127,20 @@ wrong, it automatically falls back to iTunes instead of breaking.
 
 - **Mock payments.** No real money moves yet — see "Wiring up real payments later" above.
 - **No password reset flow.** If a DJ forgets their password there's currently no self-serve recovery;
-  you'd add an email-based reset flow (or manually update `data.sqlite`) for now.
-- **No per-guest rate limiting.** Anyone can upvote/hype repeatedly from the same browser — fine for a
-  casual party, add simple limits if you want it more airtight.
+  you'd add an email-based reset flow (or manually update the database) for now.
 - **Needs internet for a few visual bits.** The Rajdhani Google Font and the QR code image
   (api.qrserver.com) load from the internet at runtime; both degrade gracefully if offline.
 - **Single-process SQLite.** Fine for one server instance. If you ever need multiple app servers behind
   a load balancer, you'll want to move to a networked database (Postgres, etc.) instead of a local file.
+- **In-memory rate limiting.** Resets on restart and isn't shared across multiple instances — fine for a
+  single-server deployment, which is what this is built for.
 
 ## Deploying
 
 Deploy `server.js`, `db.js`, `auth.js`, and `public/` to any Node host that supports Node 22.5+ (Render,
-Railway, Fly.io, a VPS, etc.) with persistent disk so `data.sqlite` survives deploys/restarts. Point your
-domain at it and DJs can sign up and share their `/dj/<slug>` links from anywhere.
-#   W a v c u e  
+Railway, Fly.io, a VPS, etc.).
+
+1. Push this project to a GitHub repo.
+2. On Railway (or similar): "New Project" → "Deploy from GitHub repo" → select your repo.
+3. Add a persistent volume mounted at `/data` so your database survives redeploys#   W a v c u e - w i t h - T i p  
  
